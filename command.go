@@ -27,6 +27,17 @@ type Command struct {
 	Type CommandType
 }
 
+// WithSession binds a custom first argument to a slash or message command handler.
+// The returned handler keeps the argument type used for command registration and dispatch.
+func WithSession[S, A any](
+	session S,
+	handler func(S, *discordgo.InteractionCreate, A),
+) func(*discordgo.Session, *discordgo.InteractionCreate, A) {
+	return func(_ *discordgo.Session, interaction *discordgo.InteractionCreate, args A) {
+		handler(session, interaction, args)
+	}
+}
+
 func (c *Command) validate() error {
 	err := validationFuncs[c.Type](c.Handler)
 
